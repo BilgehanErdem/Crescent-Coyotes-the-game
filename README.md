@@ -17,9 +17,13 @@ A small pixel-art beat 'em up for the browser, in the style of old arcade brawle
 
 Enemy waves come between the bosses.
 
-1. **Paul, Wade's dad.** Uses SNIKT! now and then: crosses his claws, then lunges with a double slash.
+1. **Paul, Wade's dad.** Heals very slowly. Uses SNIKT! now and then: crosses his claws, then lunges with a double slash.
 2. **Bill, Everest's dad.** Hard. Hits hard, attacks fast, takes less damage, and uses GIGA CHAD! (a flex that blows everyone near him away).
 3. **Zekiye, Everest's mom.** Unrealistically hard. Lots of health, takes about half damage, normal hits don't stop her, and she keeps using ULTRA GROUNDED!: everyone on screen gets hit and is stuck in place for 3 seconds. Mash buttons to break free sooner. A snack drops every so often during the fight.
+
+## Endless mode and leaderboard
+
+After Zekiye the street starts over from Cherry Blossom Cres, and every round is a little harder: enemies and bosses get more health, hit harder, move faster and attack more often. Knocked-out players come back at the start of the next round. When everyone is down, type your name to put your score on the leaderboard. The leaderboard is saved in this browser.
 
 ## Controls
 
