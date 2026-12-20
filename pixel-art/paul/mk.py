@@ -1,14 +1,15 @@
 # Paul: built from the thug rig. Wolverine hair, mutton chops, tattoo sleeves, grey tank top, claws.
 import os, re
 src = open("../thug/build.py").read()
-PAL = '''SKIN="#e0a888"; SKIN_S="#b87e62"
-TANK="#a4a6aa"; TANK_S="#7c7e84"; TANK_H="#c4c6ca"
+PAL = '''SKIN="#e6a484"; SKIN_S="#bf7a62"
+TANK="#9c9ea4"; TANK_S="#74767e"; TANK_H="#bcbec4"
 SLV=SKIN; SLV_S=SKIN_S; BODY=SKIN; BODY_S=SKIN_S
-JN="#3c4a68"; JN_S="#2a344c"; JN_H="#566890"
-SH="#4a3424"; SH_H="#7a5a40"; OUT="#120e18"
-HAIR="#4a3326"; HAIR_S="#2e2019"; GRAY="#9a948c"; CHOP="#4e3a2c"; CHOP_H="#8a8076"
-EYE="#1a1418"; IRIS="#4a7ad0"; INK="#2e2e3a"; INK2="#5a5a6a"; WASH="#9a96a0"; STUB="#c09078"; CHOP_M="#6a4c38"; CLAW="#d4d8e2"; CLAW_H="#ffffff"; CLAW_S="#8a90a0"
-CLAWS=True
+JN="#2c2e34"; JN_S="#1c1d22"; JN_H="#42444c"
+SH="#16161a"; SH_H="#4a4a54"; OUT="#120e18"
+HAIR="#4a2e22"; HAIR_S="#2a1a14"; HAIR_R="#7a4430"; HAIR_H="#9a6446"; GRAY="#a8a29a"; CHOP="#45382f"; CHOP_M="#6a5e56"; CHOP_H="#8a8076"
+EYE="#1a1418"; IRIS="#4a7ad0"; INK="#34343e"; INK2="#55545f"; WASH="#9a96a0"; STUB="#b89484"
+CLAW="#d4d8e2"; CLAW_H="#ffffff"; CLAW_S="#8a90a0"
+CLAWS=False
 L1, L2 = 15, 15
 ARM_U, ARM_F = 11, 10'''
 src = re.sub(r'SKIN="#d9a67e".*?ARM_U, ARM_F = 10, 9', PAL, src, flags=re.S)
@@ -40,13 +41,9 @@ ARM = """def arm(sx,sy,al,far,bend=None,front=False):
     along(sx,sy,ex,ey,lambda i,o,L: sh if o>=4 else None,6)
     along(ex,ey,wx,wy,lambda i,o,L: sh if o>=3 else None,5)
     # tattoo sleeve, upper arm: flames climbing toward the shoulder
-    along(sx,sy+3,ex,ey,lambda i,o,L: ink if (i+abs(o)*2)%6<2 else (ink2 if (i+abs(o)*2)%6==2 else None),3)
+    along(sx,sy+2,ex,ey,lambda i,o,L: (lambda v: ink if v<5 else (ink2 if v<7 else None))((i//2*37+(o+6)//2*91)%11),4)
     # forearm: a dagger with thorns
-    along(ex,ey,wx,wy,lambda i,o,L: ink if (o==0 and 1<=i<=L-1) or (i==2 and abs(o)<=2) or (i%3==0 and abs(o)==2) else None,3)
-    if not dark:                               # skull on the shoulder
-        X,Y=round(sx),round(sy+1)
-        for dx,dy in ((-1,-2),(0,-2),(1,-2),(-2,-1),(-1,-1),(0,-1),(1,-1),(2,-1),(-2,0),(0,0),(2,0),(-1,1),(0,1),(1,1),(-1,2),(1,2)): P_(X+dx,Y+dy,WASH)
-        for dx,dy in ((-1,0),(1,0),(0,2)): P_(X+dx,Y+dy,ink)
+    along(ex,ey,wx,wy,lambda i,o,L: None if i>=L-1 else (lambda v: ink if v<4 else (ink2 if v<6 else None))((i//2*53+(o+6)//2*29)%11),3)
     cx,cy=round(wx+3*math.sin(b)),round(wy+3*math.cos(b))
     s.rect(cx-3,cy-3,cx+3,cy+3,SKIN_S if dark else SKIN)
     if not dark: s.rect(cx-3,cy+3,cx+3,cy+3,SKIN_S); s.px(cx+2,cy-2,SKIN_S)
@@ -61,62 +58,54 @@ ARM = """def arm(sx,sy,al,far,bend=None,front=False):
 src = re.sub(r'def arm\(sx,sy,al,far,bend=None,front=False\):.*?return cx,cy\n', ARM, src, flags=re.S)
 
 TORSO = '''def torso():
-    P([(29,23),(37,23),(46,27),(49,32),(47,44),(44,53),(22,53),(19,44),(17,32),(20,27)],SKIN)   # bare, V-shaped torso
-    P([(17,32),(20,30),(22,44),(22,53),(19,44)],SKIN_S)                                         # lats in shadow
-    P([(49,32),(47,44),(45,50),(46,38)],SKIN_S)
-    s.line(20+ox,28+oy,26+ox,25+oy,SKIN_S); s.line(46+ox,28+oy,40+ox,25+oy,SKIN_S)                # traps
-    # pecs: heavy lower edge, split in the middle
-    s.line(23+ox,36+oy,32+ox,38+oy,SKIN_S); s.line(34+ox,38+oy,43+ox,36+oy,SKIN_S); s.line(33+ox,30+oy,33+ox,38+oy,SKIN_S)
-    s.line(24+ox,37+oy,32+ox,39+oy,"#a06a52"); s.line(34+ox,39+oy,42+ox,37+oy,"#a06a52")
-    R(26,31,30,33,"#f0bca0"); R(36,31,40,33,"#f0bca0")                                           # light on the chest
-    # six-pack and obliques
-    for y in (41,45,49): R(29,y,32,y+2,"#eab496"); R(34,y,37,y+2,"#eab496"); s.line(29+ox,y+3+oy,37+ox,y+3+oy,SKIN_S)
-    s.line(33+ox,40+oy,33+ox,52+oy,SKIN_S); s.line(26+ox,41+oy,28+ox,51+oy,SKIN_S); s.line(40+ox,41+oy,38+ox,51+oy,SKIN_S)
-    # chest hair down the middle
-    for x,y in ((31,30),(33,31),(35,30),(32,32),(34,33),(33,34),(31,34),(35,35),(33,36),(32,37),(34,37),(33,43),(33,47),(33,51)): px(x,y,CHOP)
-    # body ink: thorny tribal up both sides
-    for x,y in ((21,33),(22,35),(21,37),(23,38),(22,40),(20,35),(24,36),(22,42),(23,44),(21,46)): px(x,y,INK)
-    for x,y in ((44,32),(45,34),(43,35),(46,36),(44,38),(45,40),(43,41),(44,43)): px(x,y,INK)
-    for x,y in ((23,34),(21,39),(45,37),(44,33)): px(x,y,INK2)
-    pts([(27,25),(26,26),(28,26),(25,27)],INK)
-    R(22,53,44,55,"#2a2a30"); R(31,53,34,55,"#b8a050")'''
+    P([(29,23),(37,23),(46,27),(49,32),(47,44),(44,53),(22,53),(19,44),(17,32),(20,27)],SKIN)   # traps, delts, V-shaped back
+    P([(17,32),(20,30),(22,44),(22,53),(19,44)],SKIN_S); P([(49,32),(47,44),(45,50),(46,38)],SKIN_S)
+    s.line(20+ox,28+oy,26+ox,25+oy,SKIN_S); s.line(46+ox,28+oy,40+ox,25+oy,SKIN_S)
+    P([(25,27),(28,25),(30,33),(36,33),(38,25),(41,27),(43,40),(43,53),(23,53),(23,40)],TANK)   # grey tank top
+    R(23,38,25,52,TANK_S); R(38,36,41,49,TANK_H); R(23,51,43,53,TANK_S)
+    s.line(27+ox,38+oy,32+ox,39+oy,TANK_S); s.line(34+ox,39+oy,39+ox,38+oy,TANK_S)                  # pecs under the cotton
+    for x,y in ((31,27),(34,27),(32,29),(35,29),(33,31),(30,29),(36,31),(33,28)): px(x,y,HAIR_S)   # chest hair
+    for x,y in ((21,30),(22,32),(20,34),(22,36),(21,38),(44,30),(45,32),(43,33),(46,34)): px(x,y,INK)  # ink on the shoulders
+    for x,y in ((23,31),(20,32),(45,30)): px(x,y,INK2)
+    R(22,53,44,55,"#1e1e22"); R(31,53,34,55,"#8a8a90")'''
 src = re.sub(r'def torso\(\):.*?\n\ndef head', TORSO+'\n\ndef head', src, flags=re.S)
 
-HEAD = '''FACE = [
- "h.................h..",
- "HH...............hH..",
- "HHh....h.h.h....hHH..",
- ".HHh..hHhHhHh..hHHH..",
- ".HHHHHHHHHHHHHHHHHH..",
- ".HHHhHHHHHhHHHHHHhH..",
- ".HHHHHHHgHHHHHHHHHH..",
- ".HHHHHHHHHHHHhHHHHHh.",
- ".HHHHhHHHHHHHHHHHHH..",
- ".HHHHgSSSSSSSSSSSHH..",
- ".HHHgSSSSSSSSSSSSSH..",
- ".HHDsSBBBSSSBBBSSSS..",
- ".HsDSSSWIESSSIESSSS..",
- "..sDdSSSsSSSSsSsSSS..",
- "..sDdSSSSSSSSSSsSSS..",
- "..sDddSSSSSSSSSSsSSS.",
- "..sDddSSSSSSSSSSNs...",
- ".DDDdddDSSSTSTSTSS...",
- ".DGDdddDdSSMMMMMS....",
- ".GDDdddDSSTSTSTSSd...",
- "..DDDddSSTSTSTSSdD...",
- "...DDDSSSSTSTSSSDD...",
- ".....DSSSSSSSSDD.....",
- "......sssssssss......",
-]
-FC = dict(H="#4a3326", h="#6a4c38", g="#a49c94", S="#e0a888", s="#c48a6c", D="#4e3828", d="#6e5442", G="#a8a098",
-          B="#2e2019", W="#f0ece4", I="#3a6ac8", E="#1a1418", N="#a06850", M="#8a4a3a", T="#cf9c80")
+HEAD = '''TRIM=int(os.environ.get("TRIM","1"))
+def _near(d):   # full-length chop; the front (face-side) edge moves back toward the ear by d pixels
+    return [(28,12),(30-min(d,1),12),(31-d,16),(33-d,20),(33-d,22),(30-d,24),(27,24),(24,24),(26,21),(27,18),(27,15)]
+FARS=[[(39,18),(40,20),(41,23),(39,24),(38,22)],[(39,18),(40,20),(41,23),(40,24),(39,22)],[(40,19),(41,23),(40,24),(40,21)],[]]
+STB=["#c49c88","#b89484","#a88a80"]
 
 def head():
-    R(31,22,36,24,SKIN_S)                                                # neck
-    for y,row in enumerate(FACE):
-        assert len(row)==21, row
-        for i,ch in enumerate(row):
-            if ch!=".": px(23+i,y,FC[ch])'''
+    R(30,21,37,26,SKIN_S)                                                # thick neck
+    s.ellipse(26+ox,9+oy,39+ox,25+oy,SKIN); R(33,20,39,24,SKIN); px(39,20,SKIN)   # square jaw
+    R(25,14,27,19,SKIN_S); pts([(26,16),(26,17)],SKIN)                     # ear
+    # rough grey stubble over the lower face and under the jaw: denser toward the chin
+    img=s._img(); W_,H_=img.size
+    for y in range(17,27):
+        for x in range(27,42):
+            X,Y=x+ox,y+oy
+            if not(0<=X<W_ and 0<=Y<H_) or img.getpixel((X,Y))[3]==0: continue
+            if y<19: on=(x*3+y)%4==0; c=STB[0]
+            elif y<25: on=(x+y)%2==0 or (x*5+y)%7==0; c=STB[1] if (x+y)%3 else STB[2]
+            else: on=(x+y)%3==0; c=STB[1]
+            if on: s.px(X,Y,c)
+    # heavy brows pulled down into a scowl, squinting blue eyes
+    R(29,13,32,13,HAIR_S); pts([(32,14),(33,14)],HAIR_S); R(36,14,39,13,HAIR_S); px(35,14,HAIR_S)
+    pts([(30,15),(31,15)],EYE); px(32,15,IRIS); px(36,15,IRIS); px(37,15,EYE); px(38,15,EYE)
+    pts([(30,16),(31,16),(32,16),(36,16),(37,16)],SKIN_S)
+    px(34,15,SKIN_S); R(34,16,34,18,SKIN_S); px(35,19,SKIN_S); px(36,19,"#7a4a3c"); px(37,18,"#f0c0a0")   # nose
+    R(34,21,38,21,"#6a2a24"); px(33,22,"#6a2a24"); px(39,22,"#6a2a24"); R(35,22,37,22,SKIN_S)        # grim frown
+    px(32,18,SKIN_S)                                                                                     # cheekbone
+    P(_near(TRIM),CHOP); pts([(28,15),(28,18)],CHOP_M); pts([(24,24),(25,24),(25,23),(26,22)],GRAY)
+    if FARS[TRIM]: P(FARS[TRIM],CHOP)
+    # hair: a big curly mop pushed up into spiky points, a grey streak from the temple back
+    P([(24,16),(23,11),(21,8),(22,5),(19,2),(24,3),(25,-1),(28,2),(30,-1),(32,2),(34,0),(36,2),(39,-1),(40,3),(44,1),(42,6),(44,8),(41,11),(39,11),(36,9),(32,10),(29,11),(27,12),(27,15)],HAIR)
+    pts([(26,4),(27,5),(31,3),(32,4),(37,3),(38,4),(29,7),(30,7),(34,6),(35,6),(40,6),(41,7),(24,9),(28,9),(36,9)],HAIR_R)
+    pts([(26,3),(31,2),(37,2),(29,6),(34,5),(40,5)],HAIR_H)
+    pts([(28,6),(33,7),(36,7),(25,7),(31,9),(38,8),(27,10),(33,9)],HAIR_S)
+    pts([(25,10),(26,11),(24,12),(25,13),(26,12),(23,9),(39,10),(40,9)],GRAY); pts([(24,10),(25,11),(24,8)],"#868078")
+'''
 src = re.sub(r'def head\(\):.*?\n\ndef spark_at', HEAD+'\n\ndef spark_at', src, flags=re.S)
 src = src.replace('"thug"','"paul"').replace("thug_","paul_").replace('"..", "lib"','"..", "lib"')
 open("build.py","w").write(src)

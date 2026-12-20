@@ -29,10 +29,11 @@ Enemy waves come between the bosses.
 - **Steam Controller:** with Steam running it plays as the arrow-keys player: X punch, A jump, LB or B kick, Y special.
 - **Touch:** joystick and buttons under the game.
 - **Co-op, up to 4:** on the fighter screen each player presses a button to join, picks a fighter and confirms. Press again to start. Fighters can't change during a game.
+- **Pause:** P, Esc or Start, or the ⏸ Pause button at the top. **🏠 Main menu** goes back to the fighter screen.
 - **🎮 Controls:** change any key or button; saved in your browser.
 
 ## Build
 
 `src/template.html` is the game. `src/chars.json` is the animation table. Run `python3 src/build_index.py` to write `index.html`.
 
-Most sprites are drawn in code with a small Pillow rig in `pixel-art/` (each folder has a `build.py`; Wade has `mk.py`, which writes his `build.py` from the base rig). Paul's sprites come from art made in Muse: `pixel-art/paul_muse/build_paul.py` cuts the poses, shrinks them to game size and adds the claws and slashes. `src/test_game.js` is a Playwright test for the specials and the boss fights.
+Most sprites are drawn in code with a small Pillow rig in `pixel-art/` (each folder has a `build.py`; Wade has `mk.py`, which writes his `build.py` from the base rig). Paul is drawn with the same rig (`pixel-art/paul/mk.py`), following a design made in Muse (`pixel-art/paul_muse/`). `src/test_game.js` is a Playwright test for the specials and the boss fights.

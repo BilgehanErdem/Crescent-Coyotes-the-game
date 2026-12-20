@@ -3,6 +3,7 @@ import os, math
 src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"build.py")).read().split("\n")
 cut=next(i for i,l in enumerate(src) if l.startswith("GROUND=89"))
 exec("\n".join(src[:cut+1]))
+CLAWS=True
 FRONT=True; BX=8
 s=Sprite(112,96)
 def slash(cx,cy,r,a0,a1,c="#ffffff",c2="#9ad8ff"):
