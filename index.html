@@ -173,7 +173,7 @@ const LS = (()=>{ try{ return window.localStorage }catch(e){ return null } })();
 let AC=null, music=null, muted=(LS && store.get(LS,'erdem-game-muted')==='1'); const BUF={};
 function loadAudio(){
   try{ AC = AC || new (window.AudioContext||window.webkitAudioContext)() }catch(e){ AC=null }
-  if(AC) for(const n of ['punch','kick','finisher','jump','hurt','special','eat','grounded','slam','v_babavoss','v_anne','v_sharkboy','v_produck','v_pinkluna','dontcare','v_paul','v_wade'])
+  if(AC) for(const n of ['punch','kick','finisher','jump','hurt','special','eat','grounded','slam','v_babavoss','v_anne','v_sharkboy','v_produck','v_pinkluna','dontcare','v_paul','v_wade','sp_wade'])
     fetch('audio/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(x=>{ BUF[n]=x }).catch(()=>{});
   music=true;
 }
@@ -374,7 +374,7 @@ const SP_TIME=10000;
 function useSpecial(e){
   const S=SPECIAL[e.char]; e.sp=0;
   if(S.kind==='scold'||S.kind==='slam'||S.kind==='flex'||S.kind==='yell'||S.kind==='dash'){ e.inv=S.kind==='slam'?2000:1500; e.state='special'; e.st=0; e.stage=0; e.yHit=false; e.queue=null; e.z=0; e.vz=0;
-    if(S.kind==='dash'){ e.hitSet=new Set(); sfx('v_wade',1); spName=1300; spWho=e.char }
+    if(S.kind==='dash'){ e.hitSet=new Set(); sfx('sp_wade',1); spName=1300; spWho=e.char }
     if(S.kind!=='slam'){ setAnim(e,'special'); e.f=0; e.t=0 } else { setAnim(e,'special'); e.f=0; sfx('v_produck',.9) }
     return }
   e.inv=1100; spName=1400; spWho=e.char; flash=160; shake=6; hitstop=60;
