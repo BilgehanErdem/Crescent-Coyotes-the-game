@@ -1,6 +1,6 @@
 # Crescent Coyotes
 
-Version 1.5.2 (shown at the bottom of the page and in the corner of the game screen).
+Version 1.5.3 (shown at the bottom of the page and in the corner of the game screen).
 
 A small pixel-art beat 'em up for the browser, in the style of old arcade brawlers. Four young fighters walk through the neighbourhood, from the shops at Townline to the schools on Nash Rd, the lake and Hwy 2 at night. Then they take on the parents.
 

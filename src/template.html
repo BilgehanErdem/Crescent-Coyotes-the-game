@@ -160,7 +160,7 @@ kbd{font-family:var(--display);font-size:9px;background:var(--panel-2);border:1p
         <p>Tell us what you did and what went wrong. The email gets your browser, fighters and any error messages filled in for you. Send it to <b>Bilgehan@kernelnorthlabs.com</b>.</p>
         <div class="hbtns"><a class="btn primary" id="bugMail" href="mailto:Bilgehan@kernelnorthlabs.com">✉ Email a bug report</a><button class="btn" id="bugCopy" type="button">Copy details</button></div>
       </section>
-      <p class="ver" id="ver">v1.5.2</p>
+      <p class="ver" id="ver">v1.5.3</p>
       <p class="note">Test version. 1 to 4 players. Seven waves of enemies and three bosses: Paul (Wade's dad), Bill (Everest's dad) and Zekiye (Everest's mom). Each boss you beat gives the team a power-up: HP regen from Paul, more max HP from Bill, stronger hits from Zekiye. Beat them all and the street starts over, a little harder each time. How far can you get? The best scores go on the leaderboard. Special moves, street food and five 8-bit music tracks.</p>
     </div>
   </section>
@@ -170,7 +170,7 @@ kbd{font-family:var(--display);font-size:9px;background:var(--panel-2);border:1p
 const CH = __CHARS__;
 const $ = id => document.getElementById(id);
 
-const VERSION='1.5.2';
+const VERSION='1.5.3';
 /* ---------------- bug reports: remember the last few errors so a report can include them ---------------- */
 const BUGLOG=[];
 addEventListener('error',e=>{ BUGLOG.push((e.message||'error')+' @'+(e.lineno||'?')); if(BUGLOG.length>5) BUGLOG.shift() });
@@ -661,7 +661,7 @@ function update(dt){
   const BB=ents.find(e=>e.boss && e.hp>0);
   if(POW.regen) for(const p of players) if(p.hp>0 && p.state!=='down') p.hp=Math.min(p.max,p.hp+dt*.0005*POW.regen);
   if(powT>0) powT-=dt;
-  if(BB && BB.char==='paul' && BB.state!=='down') BB.hp=Math.min(BB.max,BB.hp+dt*.0006);   // about 1 HP every 1.7 s
+  if(BB && BB.char==='paul' && BB.state!=='down') BB.hp=Math.min(BB.max,BB.hp+dt*.0009);   // about 1 HP every 1.1 s
   if(BB && (BB.char==='babavoss'||BB.char==='anne')){ BB.foodT+=dt; if(BB.foodT>(BB.char==='anne'?14000:20000)){ BB.foodT=0;
     const k=['simit','doner','biftek','ayran'][Math.floor(Math.random()*4)]; foods.push({k,x:cam+30+Math.random()*(W-60),y:Y0+8+Math.random()*(Y1-Y0-14),t:0,life:12000});
     fx.push({k:'txt',x:cam+W/2+20,y:70,s:'SNACK TIME!',t:0,life:1100}) } }
