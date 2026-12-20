@@ -35,4 +35,4 @@ Enemy waves come between the bosses.
 
 `src/template.html` is the game. `src/chars.json` is the animation table. Run `python3 src/build_index.py` to write `index.html`.
 
-The sprites are drawn in code with a small Pillow rig in `pixel-art/` (each folder has a `build.py`; Paul and Wade have `mk.py`, which writes their `build.py` from the base rigs). `src/test_game.js` is a Playwright test for the specials and the boss fights.
+Most sprites are drawn in code with a small Pillow rig in `pixel-art/` (each folder has a `build.py`; Wade has `mk.py`, which writes his `build.py` from the base rig). Paul's sprites come from art made in Muse: `pixel-art/paul_muse/build_paul.py` cuts the poses, shrinks them to game size and adds the claws and slashes. `src/test_game.js` is a Playwright test for the specials and the boss fights.

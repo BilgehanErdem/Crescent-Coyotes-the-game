@@ -166,7 +166,7 @@ const LS = (()=>{ try{ return window.localStorage }catch(e){ return null } })();
 let AC=null, music=null, muted=(LS && store.get(LS,'erdem-game-muted')==='1'); const BUF={};
 function loadAudio(){
   try{ AC = AC || new (window.AudioContext||window.webkitAudioContext)() }catch(e){ AC=null }
-  if(AC) for(const n of ['punch','kick','finisher','jump','hurt','special','eat','grounded','slam','v_babavoss','v_anne','v_sharkboy','v_produck','v_pinkluna','dontcare'])
+  if(AC) for(const n of ['punch','kick','finisher','jump','hurt','special','eat','grounded','slam','v_babavoss','v_anne','v_sharkboy','v_produck','v_pinkluna','dontcare','v_paul'])
     fetch('audio/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(x=>{ BUF[n]=x }).catch(()=>{});
   music=true;
 }
@@ -547,7 +547,7 @@ function bossSpecial(e){
   const B=BOSS[e.char]; e.spT=B.sp[0]+Math.random()*B.sp[1];
   e.state='special'; setAnim(e,'special'); e.f=0; e.t=0; e.stage=0; e.hitSet=new Set(); e.inv=0;
   spName=1400; spWho=e.char;
-  if(e.char==='paul') sfx('special',.9); if(e.char==='babavoss') sfx('v_babavoss',1);
+  if(e.char==='paul'){ sfx('v_paul',1); sfx('special',.6) } if(e.char==='babavoss') sfx('v_babavoss',1);
 }
 const onScreen=t=>t.x>cam-10 && t.x<cam+W+10;
 function hitPlayer(e,p,d,knock){ if(p.hp<=0||p.state==='down') return; const was=p.inv; p.inv=0; hurt(p,d,knock,p.x>=e.x?1:-1,'hurt'); p.inv=Math.max(p.inv,was) }
@@ -570,7 +570,7 @@ function updBossSpecial(e,dt){
   if(end){ e.state='idle'; setAnim(e,'idle'); e.cool=250 }
 }
 function spawn(foes,boss){ const n=foes?foes.length:1;
-  if(boss){ if(mode!=='boss') musicMode('boss'); const S=BOSS[boss], e=ent(boss,cam+W+40,180,true); e.boss=true; e.sc=S.sc; e.hp=e.max=Math.round(S.hp*(1+.6*(players.length-1))); e.dmg=S.dmg; e.spd=S.spd; e.cool=900; e.resist=S.resist; e.superArmor=!!S.armor; e.spT=S.sp[0]*.6+Math.random()*S.sp[1]; e.foodT=0; ents.push(e); bossT=2600; bossName=boss; return }
+  if(boss){ if(mode!=='boss') musicMode('boss'); const S=BOSS[boss], e=ent(boss,cam+W+40,180,true); e.boss=true; e.sc=S.sc; e.hp=e.max=Math.round(S.hp*(1+.6*(players.length-1))); e.dmg=S.dmg; e.spd=S.spd; e.cool=900; e.resist=S.resist; e.superArmor=!!S.armor; e.spT=S.sp[0]*.6+Math.random()*S.sp[1]; e.foodT=0; ents.push(e); bossT=2600; bossName=boss; if(boss==='paul') setTimeout(()=>sfx('v_paul',1),900); return }
   if(mode==='boss') musicMode('stage');
   for(let i=0;i<n;i++){ const left=i%2===1 && cam>60; const x=left?cam-24-i*10:cam+W+24+i*14;
     const c=foes[i], T=TYPES[c], e=ent(c,x,Y0+8+Math.random()*(Y1-Y0-12),true);
