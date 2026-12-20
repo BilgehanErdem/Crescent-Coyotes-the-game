@@ -169,7 +169,7 @@ const LS = (()=>{ try{ return window.localStorage }catch(e){ return null } })();
 let AC=null, music=null, muted=(LS && store.get(LS,'erdem-game-muted')==='1'); const BUF={};
 function loadAudio(){
   try{ AC = AC || new (window.AudioContext||window.webkitAudioContext)() }catch(e){ AC=null }
-  if(AC) for(const n of ['punch','kick','finisher','jump','hurt','special','eat','grounded','slam','v_babavoss','v_anne','v_sharkboy','v_produck','v_pinkluna','dontcare','v_paul'])
+  if(AC) for(const n of ['punch','kick','finisher','jump','hurt','special','eat','grounded','slam','v_babavoss','v_anne','v_sharkboy','v_produck','v_pinkluna','dontcare','v_paul','v_wade'])
     fetch('audio/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(x=>{ BUF[n]=x }).catch(()=>{});
   music=true;
 }
