@@ -21,6 +21,16 @@ Enemy waves come between the bosses.
 2. **Bill, Everest's dad.** Hard. Hits hard, attacks fast, takes less damage, and uses GIGA CHAD! (a flex that blows everyone near him away).
 3. **Zekiye, Everest's mom.** Unrealistically hard. Lots of health, takes about half damage, normal hits don't stop her, and she keeps using ULTRA GROUNDED!: everyone on screen gets hit and is stuck in place for 3 seconds. Mash buttons to break free sooner. A snack drops every so often during the fight.
 
+## Power-ups
+
+Every boss you beat gives the whole team a power-up. They stack, round after round, until the game ends.
+
+- **Paul:** HP regen (+0.5 HP a second per power-up).
+- **Bill:** +25 max HP for everyone.
+- **Zekiye:** every hit 20% stronger.
+
+Small badges under each health bar show them: R (regen), H (max HP), D (damage).
+
 ## Endless mode and leaderboard
 
 After Zekiye the street starts over from Cherry Blossom Cres, and every round is a little harder: enemies and bosses get more health, hit harder, move faster and attack more often. Knocked-out players come back at the start of the next round. When everyone is down, type your name to put your score on the leaderboard. The leaderboard is saved in this browser.
