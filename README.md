@@ -1,0 +1,38 @@
+# Crescent Coyotes
+
+A small pixel-art beat 'em up for the browser, in the style of old arcade brawlers. Four young fighters walk through the neighbourhood, from the shops at Townline to the schools on Nash Rd, the lake and Hwy 2 at night. Then they take on the parents.
+
+**Play:** https://bilgehanerdem.github.io/Crescent-Coyotes-the-game/
+
+## Fighters
+
+| Fighter | Special |
+|---|---|
+| SharkBoy | GOAL SHOT! A ball that flies through every enemy in the lane |
+| ProDuck | SUPER HERO LANDING! Super jump, then a slam that shakes the street |
+| PinkLuna | I DON'T CARE! A yell that blows enemies back |
+| Wade | TAKEDOWN! Dives forward and takes down everyone in front of him |
+
+## Bosses
+
+Enemy waves come between the bosses.
+
+1. **Paul, Wade's dad.** Uses SNIKT! now and then: crosses his claws, then lunges with a double slash.
+2. **Bill, Everest's dad.** Hard. Hits hard, attacks fast, takes less damage, and uses GIGA CHAD! (a flex that blows everyone near him away).
+3. **Zekiye, Everest's mom.** Unrealistically hard. Lots of health, takes about half damage, normal hits don't stop her, and she keeps using ULTRA GROUNDED!: everyone on screen gets hit and is stuck in place for 3 seconds. Mash buttons to break free sooner. A snack drops every so often during the fight.
+
+## Controls
+
+- **Keyboard (player 1):** WASD move, J punch, K kick, Space jump, L special.
+- **Keyboard (player 2):** arrow keys move, . punch, / kick, Enter jump, Page Down special.
+- **Controller (Xbox layout):** stick or D-pad · X punch · A jump · B kick · Y or RT special. PS5: Square punch, Cross jump, Circle kick, Triangle special.
+- **Steam Controller:** with Steam running it plays as the arrow-keys player: X punch, A jump, LB or B kick, Y special.
+- **Touch:** joystick and buttons under the game.
+- **Co-op, up to 4:** on the fighter screen each player presses a button to join, picks a fighter and confirms. Press again to start. Fighters can't change during a game.
+- **🎮 Controls:** change any key or button; saved in your browser.
+
+## Build
+
+`src/template.html` is the game. `src/chars.json` is the animation table. Run `python3 src/build_index.py` to write `index.html`.
+
+The sprites are drawn in code with a small Pillow rig in `pixel-art/` (each folder has a `build.py`; Paul and Wade have `mk.py`, which writes their `build.py` from the base rigs). `src/test_game.js` is a Playwright test for the specials and the boss fights.
