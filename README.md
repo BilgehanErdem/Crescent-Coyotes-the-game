@@ -41,3 +41,7 @@ After Zekiye the street starts over from Cherry Blossom Cres, and every round is
 `src/template.html` is the game. `src/chars.json` is the animation table. Run `python3 src/build_index.py` to write `index.html`.
 
 Most sprites are drawn in code with a small Pillow rig in `pixel-art/` (each folder has a `build.py`; Wade has `mk.py`, which writes his `build.py` from the base rig). Paul is drawn with the same rig (`pixel-art/paul/mk.py`), following a design made in Muse (`pixel-art/paul_muse/`). `src/test_game.js` is a Playwright test for the specials and the boss fights.
+
+## Bug reports
+
+Use **✉ Email a bug report** under the game. It opens an email to Bilgehan@kernelnorthlabs.com with the browser, fighters and any error messages filled in.
