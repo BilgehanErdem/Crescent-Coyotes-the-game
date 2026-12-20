@@ -1,5 +1,7 @@
 # Crescent Coyotes
 
+Version 1.5.0 (shown at the bottom of the page and in the corner of the game screen).
+
 A small pixel-art beat 'em up for the browser, in the style of old arcade brawlers. Four young fighters walk through the neighbourhood, from the shops at Townline to the schools on Nash Rd, the lake and Hwy 2 at night. Then they take on the parents.
 
 **Play:** https://bilgehanerdem.github.io/Crescent-Coyotes-the-game/
@@ -18,7 +20,7 @@ A small pixel-art beat 'em up for the browser, in the style of old arcade brawle
 Enemy waves come between the bosses.
 
 1. **Paul, Wade's dad.** Heals very slowly. Uses SNIKT! now and then: crosses his claws, then lunges with a double slash.
-2. **Bill, Everest's dad.** Hard. Hits hard, attacks fast, takes less damage, and uses GIGA CHAD! (a flex that blows everyone near him away).
+2. **Bill, Everest's dad.** Hard. Hits hard, attacks fast, takes less damage, and uses GIGA CHAD! (a flex that blows everyone near him away). Jump when he flexes: players in the air take half damage and stay on their feet.
 3. **Zekiye, Everest's mom.** Unrealistically hard. Lots of health, takes about half damage, normal hits don't stop her, and she keeps using ULTRA GROUNDED!: everyone on screen gets hit and is stuck in place for 3 seconds. Mash buttons to break free sooner. A snack drops every so often during the fight.
 
 ## Power-ups

@@ -74,6 +74,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .acts button.sp{color:#ffe066;border-color:#8a6d1e}
 .acts button{min-height:64px}
 @media (max-width:640px){.acts{grid-template-columns:repeat(2,minmax(0,1fr));max-width:220px;margin-left:auto}.acts button{min-height:58px;border-radius:29px;font-size:10px;padding:0 4px}}
+.ver{font-size:10px;opacity:.55;text-align:right;margin:-6px 0 0;font-variant-numeric:tabular-nums}
 .bug{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px}.bug h2{margin:0;font-size:13px;flex-basis:100%}.bug p{margin:0;flex:1 1 260px;font-size:13px}
 .help{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
 .help div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--muted);min-width:0}
@@ -159,6 +160,7 @@ kbd{font-family:var(--display);font-size:9px;background:var(--panel-2);border:1p
         <p>Tell us what you did and what went wrong. The email gets your browser, fighters and any error messages filled in for you. Send it to <b>Bilgehan@kernelnorthlabs.com</b>.</p>
         <div class="hbtns"><a class="btn primary" id="bugMail" href="mailto:Bilgehan@kernelnorthlabs.com">✉ Email a bug report</a><button class="btn" id="bugCopy" type="button">Copy details</button></div>
       </section>
+      <p class="ver" id="ver">v1.5.0</p>
       <p class="note">Test version. 1 to 4 players. Seven waves of enemies and three bosses: Paul (Wade's dad), Bill (Everest's dad) and Zekiye (Everest's mom). Each boss you beat gives the team a power-up: HP regen from Paul, more max HP from Bill, stronger hits from Zekiye. Beat them all and the street starts over, a little harder each time. How far can you get? The best scores go on the leaderboard. Special moves, street food and five 8-bit music tracks.</p>
     </div>
   </section>
@@ -168,6 +170,7 @@ kbd{font-family:var(--display);font-size:9px;background:var(--panel-2);border:1p
 const CH = __CHARS__;
 const $ = id => document.getElementById(id);
 
+const VERSION='1.5.0';
 /* ---------------- bug reports: remember the last few errors so a report can include them ---------------- */
 const BUGLOG=[];
 addEventListener('error',e=>{ BUGLOG.push((e.message||'error')+' @'+(e.lineno||'?')); if(BUGLOG.length>5) BUGLOG.shift() });
@@ -175,7 +178,7 @@ addEventListener('unhandledrejection',e=>{ BUGLOG.push('promise: '+String(e.reas
 function bugDetails(){
   let who='-'; try{ who=players.length?players.map(p=>CH[p.char].name+(p.inp&&p.inp.gp!==undefined?' (controller)':p.inp===K2?' (arrows/Steam)':'')).join(', '):'-' }catch(e){}
   let where='-'; try{ where=running?('score '+score+', round '+(loopN+1)+', wave '+wave+(ents.find(e=>e.boss)?', boss '+ents.find(e=>e.boss).char:'')+(paused?', paused':'')):'menu' }catch(e){}
-  return 'What happened:\n\n\nWhat I pressed just before:\n\n\n--- details ---\nGame: Crescent Coyotes\nPage: '+location.href.split('#')[0]+'\nFighters: '+who+'\nWhere: '+where+
+  return 'What happened:\n\n\nWhat I pressed just before:\n\n\n--- details ---\nGame: Crescent Coyotes v'+VERSION+'\nPage: '+location.href.split('#')[0]+'\nFighters: '+who+'\nWhere: '+where+
     '\nScreen: '+innerWidth+'x'+innerHeight+'\nBrowser: '+navigator.userAgent+'\nErrors: '+(BUGLOG.length?BUGLOG.join(' | '):'none')+'\nTime: '+new Date().toString() }
 /* ---------------- browser storage (only for the sound setting) ---------------- */
 const store = {
@@ -574,7 +577,9 @@ function bossSpecial(e){
   if(e.char==='paul'){ sfx('v_paul',1); sfx('special',.6) } if(e.char==='babavoss') sfx('v_babavoss',1);
 }
 const onScreen=t=>t.x>cam-10 && t.x<cam+W+10;
-function hitPlayer(e,p,d,knock){ if(p.hp<=0||p.state==='down') return; const was=p.inv; p.inv=0; hurt(p,d,knock,p.x>=e.x?1:-1,'hurt'); p.inv=Math.max(p.inv,was) }
+function hitPlayer(e,p,d,knock){ if(p.hp<=0||p.state==='down') return;
+  if((p.z||0)>2 && p.hp>d){ p.hp-=d; sfx('hurt',.6); rumble(p,.5,120); shake=Math.max(shake,3); p.inv=Math.max(p.inv,300); return }   // hit in mid-air: lose health, keep jumping
+  const was=p.inv; p.inv=0; hurt(p,d,knock,p.x>=e.x?1:-1,'hurt'); p.inv=Math.max(p.inv,was) }
 function updBossSpecial(e,dt){
   const end=step(e,dt*ES), live=players.filter(p=>p.hp>0 && p.state!=='down');
   if(e.char==='paul'){            // SNIKT: claws crossed, then a lunging double slash
@@ -584,7 +589,8 @@ function updBossSpecial(e,dt){
   if(e.char==='babavoss'){       // GIGA CHAD: flex, everyone close gets blown away
     if(e.f>=3 && e.stage===0){ e.stage=1; sfx('special',.9); flash=140; shake=7; hitstop=70;
       fx.push({k:'ring',x:e.x,y:e.y,r:10,R:190,col:'#ffd84a',t:0,life:650},{k:'aura',x:e.x,y:e.y,t:0,life:1100,col:'#ffd84a'});
-      for(const p of live) if(Math.abs(p.x-e.x)<175 && Math.abs(p.y-e.y)<60) hitPlayer(e,p,24,true) } }
+      for(const p of live) if(Math.abs(p.x-e.x)<175 && Math.abs(p.y-e.y)<60){ const air=(p.z||0)>2 || p.state==='jump';   // jumping takes half damage
+        hitPlayer(e,p,Math.round(e.dmg*1.7*(air?.5:1)),!air) } } }
   if(e.char==='anne'){           // ULTRA GROUNDED: everybody on screen is hit and stuck in place
     if(e.f>=1 && e.stage===0){ e.stage=1; sfx('grounded',1); sfx('v_anne',.9);
       fx.push({k:'bubble',x:e.x+e.face*34,y:e.y-110,s:'YOU ARE ALL GROUNDED!',t:0,life:1700,w:180}) }
@@ -842,6 +848,7 @@ function draw(){
   if(toast) text(toast.s,W/2-toast.s.length*3,H-34,'#e9ebf5',6);
   for(const f of fx) if(f.k==='txt'){ const k=f.t/f.life; text(f.s,Math.round(f.x-cam)-24,Math.round(f.y-k*14),'#8dff9e',6) }
   if(spName>0){ const S=SPECIAL[spWho]; text(S.name,W/2-S.name.length*6,56,S.col,12) }
+  g.save(); g.globalAlpha=.45; g.font='5px monospace'; g.textBaseline='bottom'; g.fillStyle='#e9ebf5'; g.fillText('v'+VERSION,W-24,H-1); g.restore();
   if(flash>0){ g.fillStyle='rgba(255,255,255,'+(flash/320)+')'; g.fillRect(0,0,W,H) }
   const B=ents.find(e=>e.boss), wv=B ? 'BOSS' : 'WAVE '+WAVES.slice(0,wave).filter(w=>!w.boss).length+'/'+NW;
   if(n<=2) text('SCORE '+String(score).padStart(5,'0'),W-110,7,'#e9ebf5'); else text('SCORE '+String(score).padStart(5,'0'),6,H-9,'#e9ebf5',6);
@@ -913,7 +920,7 @@ function lbSave(){ if(lbEntry) return; const name=($('lbName').value.trim()||'Pl
   const a=lbLoad(); a.push(lbEntry); a.sort((x,y)=>y.score-x.score); store.set(LS,LBKEY,JSON.stringify(a.slice(0,50)));
   $('lbForm').hidden=true; lbShow(); $('btnAgain').focus() }
 $('lbForm').addEventListener('submit',e=>{ e.preventDefault(); lbSave() });
-let lastRoster=[];
+let lastRoster=[]; $('ver').textContent='v'+VERSION;
 $('bugMail').addEventListener('click',()=>{ $('bugMail').href='mailto:Bilgehan@kernelnorthlabs.com?subject='+encodeURIComponent('Crescent Coyotes bug')+'&body='+encodeURIComponent(bugDetails()) });
 $('bugCopy').addEventListener('click',async()=>{ const b=$('bugCopy'); try{ await navigator.clipboard.writeText('To: Bilgehan@kernelnorthlabs.com\nSubject: Crescent Coyotes bug\n\n'+bugDetails()); b.textContent='Copied ✓' }catch(e){ b.textContent='Copy failed' } setTimeout(()=>b.textContent='Copy details',2000) });
 $('btnAgain').onclick=()=>startGame(players.length?players.map(p=>({char:p.char,inp:p.inp})).sort((a,b)=>a.inp.owner.pid-b.inp.owner.pid):lastRoster);
