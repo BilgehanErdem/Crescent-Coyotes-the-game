@@ -82,30 +82,41 @@ TORSO = '''def torso():
     R(22,53,44,55,"#2a2a30"); R(31,53,34,55,"#b8a050")'''
 src = re.sub(r'def torso\(\):.*?\n\ndef head', TORSO+'\n\ndef head', src, flags=re.S)
 
-HEAD = '''def head():
-    R(30,21,37,26,SKIN_S)                                                # thick neck
-    s.ellipse(26+ox,9+oy,39+ox,25+oy,SKIN); R(33,20,39,24,SKIN); px(39,20,SKIN)   # square jaw
-    R(25,14,27,19,SKIN_S); pts([(26,16),(26,17)],SKIN)                     # ear
-    # stubble on chin and upper lip
-    pts([(35,24),(37,24),(36,23),(38,23),(39,22),(35,20),(37,20)],STUB)
-    # heavy brows pulled down into a scowl, squinting blue eyes
-    R(29,13,32,13,HAIR_S); pts([(32,14),(33,14)],HAIR_S); R(36,14,39,13,HAIR_S); px(35,14,HAIR_S)
-    pts([(30,15),(31,15)],EYE); px(32,15,IRIS); px(36,15,IRIS); px(37,15,EYE); px(38,15,EYE)
-    pts([(30,16),(31,16),(32,16),(36,16),(37,16)],SKIN_S)
-    px(34,15,SKIN_S); R(34,16,34,18,SKIN_S); px(35,19,SKIN_S); px(36,19,"#7a4a3c"); px(37,18,"#f0c0a0")   # nose
-    R(34,21,38,22,"#4a1e1a"); R(35,21,37,21,"#e8e0d4"); px(33,22,"#5a2a24"); px(39,22,"#5a2a24")      # snarl, teeth showing
-    px(32,18,SKIN_S); px(32,19,SKIN_S)                                                                  # cheekbone
-    # mutton chops: start narrow in front of the ear, widen down the cheek, flare out past the jaw, point at the mouth
-    P([(28,12),(30,12),(31,16),(33,20),(33,22),(30,24),(27,24),(24,24),(26,21),(27,18),(27,15)],CHOP)
-    P([(29,14),(30,17),(31,20),(29,22),(28,18)],CHOP_M)
-    pts([(24,24),(25,24),(25,23),(26,22)],GRAY); pts([(29,23),(31,22)],CHOP_M)
-    P([(39,18),(40,20),(41,23),(39,24),(38,22)],CHOP); px(40,23,GRAY)                                   # far chop
-    # hair: dark core swept up and back into two big points, grey at the temples
-    P([(24,16),(23,11),(22,6),(19,0),(27,3),(31,2),(35,2),(39,3),(45,-1),(43,6),(41,11),(39,11),(36,9),(32,10),(29,11),(27,12),(27,15)],HAIR)
-    P([(22,8),(20,1),(26,4)],HAIR_S); P([(41,8),(44,0),(39,4)],HAIR_S)
-    pts([(27,6),(30,5),(34,5),(37,6),(31,8),(35,8)],HAIR_S)
-    pts([(27,11),(28,11),(26,12),(25,13),(39,10),(40,10)],GRAY)
-    pts([(20,1),(21,2),(44,0),(43,1)],GRAY)'''
+HEAD = '''FACE = [
+ ".h.................h.",
+ ".HH...............HH.",
+ ".HHh.............hHH.",
+ "..HHh..h.h.h.h..hHH..",
+ "..HHHHhHHhHHhHHHHHH..",
+ "..HHHHHHHHHHHHHHHHH..",
+ "..gHhHHHHHhHHHHhHHg..",
+ "..gHHHHHHHHHHHHHHHg..",
+ "..HgHHSSSSSSSSSHHgH..",
+ "..HHSSSSSSSSSSSSSHH..",
+ "..DHSBBBBSSSBBBBSHD..",
+ "..DSSSWIESSSEIWSSSD..",
+ "..DdSssSSSsSSSssSdD..",
+ "..DdSSSSSSsSSSSSSdD..",
+ ".DDddSSSSSsSSSSSddDD.",
+ ".DGddSSSSsNsSSSSddGD.",
+ ".DDdddSSSSSSSSSdddDD.",
+ ".DGdddSSMMMMMSSdddGD.",
+ "..DDdddSSSTSSSdddDD..",
+ "..DDDddSSSSSSSddDDD..",
+ "...DDDDdSSSSSdDDDD...",
+ "....DDDSSSSSSSDDD....",
+ "......sSSSSSSSs......",
+ ".......sssssss.......",
+]
+FC = dict(H="#4a3326", h="#6a4c38", g="#a49c94", S="#e0a888", s="#c48a6c", D="#4e3828", d="#6e5442", G="#a8a098",
+          B="#2e2019", W="#f0ece4", I="#3a6ac8", E="#1a1418", N="#a06850", M="#8a4a3a", T="#cfa080")
+
+def head():
+    R(31,22,36,24,SKIN_S)                                                # neck
+    for y,row in enumerate(FACE):
+        assert len(row)==21, row
+        for i,ch in enumerate(row):
+            if ch!=".": px(23+i,y,FC[ch])'''
 src = re.sub(r'def head\(\):.*?\n\ndef spark_at', HEAD+'\n\ndef spark_at', src, flags=re.S)
 src = src.replace('"thug"','"paul"').replace("thug_","paul_").replace('"..", "lib"','"..", "lib"')
 open("build.py","w").write(src)
