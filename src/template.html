@@ -160,7 +160,7 @@ kbd{font-family:var(--display);font-size:9px;background:var(--panel-2);border:1p
         <p>Tell us what you did and what went wrong. The email gets your browser, fighters and any error messages filled in for you. Send it to <b>Bilgehan@kernelnorthlabs.com</b>.</p>
         <div class="hbtns"><a class="btn primary" id="bugMail" href="mailto:Bilgehan@kernelnorthlabs.com">✉ Email a bug report</a><button class="btn" id="bugCopy" type="button">Copy details</button></div>
       </section>
-      <p class="ver" id="ver">v1.5.0</p>
+      <p class="ver" id="ver">v1.5.2</p>
       <p class="note">Test version. 1 to 4 players. Seven waves of enemies and three bosses: Paul (Wade's dad), Bill (Everest's dad) and Zekiye (Everest's mom). Each boss you beat gives the team a power-up: HP regen from Paul, more max HP from Bill, stronger hits from Zekiye. Beat them all and the street starts over, a little harder each time. How far can you get? The best scores go on the leaderboard. Special moves, street food and five 8-bit music tracks.</p>
     </div>
   </section>
@@ -170,7 +170,7 @@ kbd{font-family:var(--display);font-size:9px;background:var(--panel-2);border:1p
 const CH = __CHARS__;
 const $ = id => document.getElementById(id);
 
-const VERSION='1.5.0';
+const VERSION='1.5.2';
 /* ---------------- bug reports: remember the last few errors so a report can include them ---------------- */
 const BUGLOG=[];
 addEventListener('error',e=>{ BUGLOG.push((e.message||'error')+' @'+(e.lineno||'?')); if(BUGLOG.length>5) BUGLOG.shift() });
@@ -215,7 +215,12 @@ function playTrack(name,loop){
 }
 function musicStop(ms){ if(curTrack){ fade(curTrack,0,ms||600,true); curTrack=null } }
 function musicMode(m){ mode=m; if(m==='boss') playTrack('boss',true); else playTrack(nextStageName(),false) }
-function sfx(n,vol){ if(muted||!AC||!BUF[n]) return; try{ const s=AC.createBufferSource(), v=AC.createGain(); s.buffer=BUF[n]; v.gain.value=vol||.7; s.connect(v); v.connect(AC.destination); s.start() }catch(e){} }
+/* browsers start Web Audio paused until the player touches the page: wake it on every touch, click, key or button */
+function wakeAudio(){ if(!AC) return; if(AC.state!=='running'){ try{ AC.resume().catch(()=>{}) }catch(e){} }
+  if(!wakeAudio.primed){ try{ const s=AC.createBufferSource(); s.buffer=AC.createBuffer(1,1,22050); s.connect(AC.destination); s.start(0); wakeAudio.primed=true }catch(e){} } }
+for(const ev of ['pointerdown','touchend','keydown','click']) addEventListener(ev,wakeAudio,{capture:true,passive:true});
+try{ if(navigator.audioSession) navigator.audioSession.type='playback' }catch(e){}   // iPhone / iPad: play even with the mute switch on
+function sfx(n,vol){ if(muted||!AC||!BUF[n]) return; if(AC.state!=='running') wakeAudio(); try{ const s=AC.createBufferSource(), v=AC.createGain(); s.buffer=BUF[n]; v.gain.value=vol||.7; s.connect(v); v.connect(AC.destination); s.start() }catch(e){} }
 function musicOn(on){ if(on && !muted && running){ if(!curTrack) musicMode(mode) } else musicStop(300) }
 function soundLabel(){ $('btnSound').textContent = muted ? '🔇 Sound off' : '🔊 Sound on' }
 $('btnSound').onclick=()=>{ muted=!muted; if(LS) store.set(LS,'erdem-game-muted',muted?'1':'0'); soundLabel(); musicOn(running) };
@@ -557,7 +562,9 @@ function updEnemy(e,dt){
     let T=e.tgt; if(!T||T.hp<=0||T.state==='down'||!players.includes(T)||Math.random()<dt/2500) T=e.tgt=pickTarget(e);
     if(!T){ setAnim(e,'idle'); step(e,dt); return }
     if(e.boss){ e.spT-=dt; if(e.spT<=0 && Math.abs(T.x-e.x)<(e.char==='paul'?150:260)){ bossSpecial(e); return } }
-    const side = e.x<T.x ? -1 : 1, tx=T.x+side*26*e.sc, ty=T.y+(e.slot||0);
+    let side = e.x<T.x ? -1 : 1;
+    if(lock!==null){ const sx=T.x+side*26*e.sc; if(sx>lock+W-14 || sx<lock+14) side=-side }   // never pick a spot off the screen
+    const tx=T.x+side*26*e.sc, ty=T.y+(e.slot||0);
     const dx=tx-e.x, dy=ty-e.y; e.face = T.x>e.x ? 1 : -1;
     const near=Math.abs(T.x-e.x)<34*e.sc && Math.abs(T.y-e.y)<8*e.sc;
     if(near && e.cool<=0){
@@ -638,7 +645,9 @@ function update(dt){
   const lo = (lock!==null ? lock : cam)+10, hi = (lock!==null ? lock : cam)+W-10;
   for(const p of players){ p.x=Math.max(lo,Math.min(hi,p.x)); p.y=Math.max(Y0,Math.min(Y1,p.y)) }
   const alive=players.filter(p=>p.hp>0), xs=(alive.length?alive:players).map(p=>p.x), maxX=Math.max(...xs), minX=Math.min(...xs);
-  for(const e of ents) if(e.enemy){ e.y=Math.max(Y0,Math.min(Y1,e.y)) }
+  for(const e of ents) if(e.enemy){ e.y=Math.max(Y0,Math.min(Y1,e.y));
+    // once an enemy has walked onto the screen it stays inside it, so nobody can be hit from off-screen or knocked out of reach
+    if(lock!==null){ if(e.x>lo+4 && e.x<hi-4) e.entered=true; if(e.entered) e.x=Math.max(lo+4,Math.min(hi-4,e.x)) } }
   const foes=ents.filter(e=>e.enemy).length;
   if(lock===null){ const want=Math.max(cam,Math.min(STAGE-W,maxX-W*0.42,minX-28)); cam+=(want-cam)*Math.min(1,dt*0.006); if(want-cam<.3) cam=want;
     if(wave<WAVES.length && maxX>=WAVES[wave].at+ (wave?80:0) && !(wave>0 && WAVES[wave].at===WAVES[wave-1].at && goT<1400)){ lock=cam; spawn(WAVES[wave].foes,WAVES[wave].boss); wave++ } }
@@ -997,6 +1006,7 @@ function pollPads(){
     if(capture || !$('ctl').hidden){ I.pressed.length=0 }
     for(const d of ['left','right']){ const now=I.keys[d]; if(now && !I.prev[d]) I.pressed.push('nav_'+d); I.prev[d]=now }
     if(I.pressed.length>16) I.pressed.splice(0,I.pressed.length-16) }
+  if(AC && AC.state!=='running' && Object.values(PADS).some(I=>I.pressed.length)) wakeAudio();
   for(const k in PADS) if(!seen.has(+k) && PADS[k].on){ PADS[k].on=false; for(const d in PADS[k].keys) PADS[k].keys[d]=false }
   // menu and game-over screens
   for(const I of Object.values(PADS)){
